@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECHOBORN — The Last Reality</title>
+<style>
+:root{--cyan:#72f6ff;--violet:#bd8cff;--bg:#050916;--panel:rgba(10,20,42,.82)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#14294a 0,#070d1c 48%,#03050d 100%);color:#eaf8ff;font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.shell{width:min(1080px,100%);border:1px solid #3a7891;border-radius:20px;background:linear-gradient(145deg,rgba(9,22,43,.96),rgba(4,8,20,.96));box-shadow:0 0 55px #1c9bb333,inset 0 0 35px #4ce6ff0c;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;border-bottom:1px solid #24516b;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.22em;color:var(--cyan);font-size:clamp(18px,3vw,26px);text-shadow:0 0 18px #45eaff77}.sub{font-size:11px;letter-spacing:.2em;color:#91afc8;margin-top:4px}
+.hud{display:flex;gap:16px;font-size:12px;color:#b9d5e8;flex-wrap:wrap}.hud b{color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:0}
+.stage{padding:14px;min-width:0}canvas{width:100%;height:auto;display:block;border:1px solid #275d78;border-radius:12px;background:#071022;box-shadow:0 0 30px #39dfff17}
+aside{border-left:1px solid #24516b;padding:20px;background:rgba(3,9,22,.45)}
+h2{font-size:13px;letter-spacing:.16em;color:var(--cyan);margin:0 0 12px}.story{font-size:13px;line-height:1.55;color:#b9ccdf;margin-bottom:20px}
+.stat{border:1px solid #254c67;border-radius:10px;padding:11px;margin:10px 0;background:#0a1830}.stat span{display:block;font-size:10px;color:#8aaac2;letter-spacing:.12em;margin-bottom:5px}.stat strong{font-size:18px}
+button{border:1px solid #55dff4;background:linear-gradient(135deg,#123a55,#142447);color:#eaffff;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;letter-spacing:.04em}button:hover{filter:brightness(1.25);box-shadow:0 0 18px #42eaff44}button:focus-visible{outline:2px solid white;outline-offset:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:11px;color:#8daec5;line-height:1.55;margin-top:15px}
+footer{border-top:1px solid #24516b;padding:12px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7799b5;font-size:11px}
+.overlay{position:fixed;inset:0;background:#020611d9;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal{width:min(510px,100%);padding:28px;border:1px solid #58dff5;border-radius:18px;background:linear-gradient(145deg,#102641,#080d1e);box-shadow:0 0 70px #39caff33;text-align:center}
+.modal h1{color:var(--cyan);letter-spacing:.15em;font-size:clamp(25px,5vw,42px);margin:0 0 8px}.modal p{color:#c3d6e8;line-height:1.6;font-size:14px}.modal .small{font-size:11px;color:#8aa9c1}
+.mobile{display:none}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid #24516b;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}.story,.hint,.actions{grid-column:1/-1}.stat{margin:0}.stage{padding:8px}.hud{gap:9px}}
+@media(max-width:430px){aside{grid-template-columns:1fr 1fr}.mobile{display:block}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="brand">ECHOBORN</div><div class="sub">THE LAST REALITY · A PROJECT ETERNITY EXPERIMENT</div></div><div class="hud"><span>SECTOR <b>01 / THE FRACTURE</b></span><span>MODE <b id="modeLabel">PRESENT</b></span></div></header>
+<main>
+<section class="stage"><canvas id="game" width="800" height="520" aria-label="ECHOBORN game area"></canvas>
+<div class="actions"><button id="echoBtn">SHIFT REALITY · E</button><button id="restartBtn">RESTART RUN</button><button id="soundBtn">SOUND: ON</button></div>
+</section>
+<aside>
+<div class="story"><h2>MISSION BRIEF</h2>The world has forgotten itself. Three memory cores remain, scattered across a broken city. The Echo reveals paths that no longer exist in the present. Collect all three, then reach the Gate.</div>
+<div class="stat"><span>MEMORY CORES</span><strong id="cores">0 / 3</strong></div>
+<div class="stat"><span>REALITY</span><strong id="reality">PRESENT</strong></div>
+<div class="stat"><span>RUN STATUS</span><strong id="status">IN PROGRESS</strong></div>
+<div class="hint"><b>CONTROLS</b><br>Move: WASD or arrow keys<br>Shift reality: E or Space<br>Mobile: use the on-screen arrows below</div>
+<div class="mobile" style="grid-column:1/-1;text-align:center">
+<div style="display:flex;justify-content:center;gap:8px;margin:8px"><button data-key="ArrowUp">▲</button></div>
+<div style="display:flex;justify-content:center;gap:8px"><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+</div>
+</aside>
+</main>
+<footer><span>Original browser game prototype · ECHOBORN</span><span>Explore. Remember. Rewrite.</span></footer>
+</div>
+<div class="overlay" id="intro"><div class="modal"><h1>ECHOBORN</h1><div class="sub">THE LAST REALITY</div><p>Two versions of one city occupy the same space. Switch realities to reveal hidden bridges, collect the three memory cores, and open the Gate.</p><p class="small">Move with WASD / arrow keys. Press E or Space to shift reality. Avoid the fracture zones.</p><button id="startBtn">ENTER THE FRACTURE</button></div></div>
+<div class="overlay" id="ending" style="display:none"><div class="modal"><h1 id="endTitle">MEMORY RESTORED</h1><p id="endText">The Gate remembers your name.</p><button id="againBtn">PLAY AGAIN</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=800,H=520,T=40,C=20,R=13;
+const map=[
+"####################",
+"#P....#......#.....#",
+"#.##..#..##..#.###..#",
+"#.....#......#...#..#",
+"###.######.###.#.#..#",
+"#...#....#.....#....#",
+"#.###.##.#####.###..#",
+"#.....#......#......#",
+"#.#####.####.#.####.#",
+"#.....#....#.#....#.#",
+"###.#.#.##.#.####.#.#",
+"#...#......#.......G",
+"####################"
+];
+let world=map.map(r=>r.split('')),player={x:1.5,y:1.5},cores=[],collected=0,phase=0,started=false,won=false,sound=true,keys={},last=0,particles=[];
+const coreSpots=[[4.5,3.5],[10.5,7.5],[16.5,9.5]];
+const gate={x:18.5,y:11.5};
+function tile(x,y){let a=Math.floor(x),b=Math.floor(y);return (world[b]&&world[b][a])||'#'}
+function isSolid(x,y){let v=tile(x,y);if(v==='#')return true;if(v==='~')return phase===0;if(v==='=')return phase===1;return false}
+function init(){
+ player={x:1.5,y:1.5};collected=0;phase=0;won=false;
+ cores=coreSpots.map(p=>({x:p[0],y:p[1],got:false}));
+ particles=[];updateUI();draw();
+}
+function updateUI(){
+ document.getElementById('cores').textContent=collected+' / 3';
+ document.getElementById('reality').textContent=phase?'ECHO':'PRESENT';
+ document.getElementById('modeLabel').textContent=phase?'ECHO':'PRESENT';
+ document.getElementById('status').textContent=won?'GATE OPEN':'IN PROGRESS';
+}
+function shift(){if(!started||won)return;phase=1-phase;updateUI();burst(player.x*T,player.y*T,phase?'#c18aff':'#65f4ff');}
+function burst(x,y,color){for(let i=0;i<15;i++)particles.push({x,y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:30,color})}
+function move(dx,dy){
+ if(!started||won)return;
+ const speed=.11;
+ let nx=player.x+dx*speed,ny=player.y+dy*speed;
+ if(!isSolid(nx+.22*Math.sign(dx),player.y))player.x=nx;
+ if(!isSolid(player.x,ny+.22*Math.sign(dy)))player.y=ny;
+ for(const c of cores){if(!c.got&&Math.hypot(player.x-c.x,player.y-c.y)<.48){c.got=true;collected++;burst(c.x*T,c.y*T,'#ffe88a');updateUI()}}
+ if(collected===3&&Math.hypot(player.x-gate.x,player.y-gate.y)<.55){won=true;updateUI();setTimeout(()=>{document.getElementById('endTitle').textContent='THE GATE REMEMBERS';document.getElementById('endText').textContent='You restored three memories. But the city has begun remembering a fourth reality. Your journey is only beginning.';document.getElementById('ending').style.display='flex'},350)}
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#0b1c35');grad.addColorStop(1,'#08091c');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+  let v=world[y][x],px=x*T,py=y*T;
+  let wall=v==='#'||(v==='~'&&phase===0)||(v==='='&&phase===1);
+  if(wall){ctx.fillStyle=v==='#'?'#17263d':(phase?'#50356d':'#145064');ctx.fillRect(px+1,py+1,T-2,T-2);ctx.strokeStyle=v==='#'?'#2b4962':(phase?'#bb8cff':'#64efff');ctx.globalAlpha=.28;ctx.strokeRect(px+4,py+4,T-8,T-8);ctx.globalAlpha=1}
+  else{ctx.fillStyle=(x+y)%2?'#0b1b2c':'#0d2033';ctx.fillRect(px,py,T,T);ctx.strokeStyle='#1a3950';ctx.globalAlpha=.25;ctx.strokeRect(px,py,T,T);ctx.globalAlpha=1}
+ }
+ // phase-specific bridges / floor glyphs
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++){let v=world[y][x];if(v==='~'||v==='='){let active=(v==='~'&&phase===1)||(v==='='&&phase===0);if(active){ctx.fillStyle=phase?'#4b3471':'#14516a';ctx.fillRect(x*T+3,y*T+3,T-6,T-6);ctx.strokeStyle=phase?'#d5a6ff':'#8af6ff';ctx.lineWidth=2;ctx.strokeRect(x*T+5,y*T+5,T-10,T-10);ctx.lineWidth=1}}}
+ // decorative stars
+ for(let i=0;i<38;i++){let x=(i*137)%W,y=(i*83)%H;ctx.fillStyle='#b8eaff';ctx.globalAlpha=.15+((i%4)*.08);ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ // gate
+ ctx.save();ctx.translate(gate.x*T,gate.y*T);ctx.strokeStyle=collected===3?'#ffe88a':'#526b83';ctx.lineWidth=4;ctx.shadowBlur=collected===3?24:8;ctx.shadowColor=ctx.strokeStyle;ctx.beginPath();ctx.arc(0,0,13+Math.sin(Date.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.stroke();ctx.restore();
+ // cores
+ for(const c of cores)if(!c.got){ctx.save();ctx.translate(c.x*T,c.y*T);ctx.rotate(Date.now()/600);ctx.shadowBlur=22;ctx.shadowColor='#ffe88a';ctx.fillStyle='#ffe88a';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(8,0);ctx.lineTo(0,10);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();ctx.restore()}
+ // player
+ ctx.save();ctx.translate(player.x*T,player.y*T);ctx.shadowBlur=22;ctx.shadowColor=phase?'#d3a0ff':'#69f6ff';ctx.fillStyle=phase?'#d3a0ff':'#7cf7ff';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#071020';ctx.beginPath();ctx.arc(2,-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
+ // particles
+ particles=particles.filter(p=>p.life-->0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;ctx.globalAlpha=p.life/30;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ // objective banner
+ ctx.fillStyle='#d7f6ff';ctx.font='12px Segoe UI';ctx.fillText(collected===3?'GATE UNLOCKED — REACH THE RING':'FIND THE MEMORY CORES',16,22);
+ ctx.fillStyle='#83a9c4';ctx.font='10px Segoe UI';ctx.fillText(phase?'ECHO REALITY · violet bridges are solid':'PRESENT REALITY · cyan bridges are solid',16,H-12);
+}
+function loop(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(started&&!won){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*dt,dy/n*dt)}}draw();requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if((e.key==='e'||e.key==='E'||e.key===' ')&&!e.repeat)shift()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+document.getElementById('echoBtn').onclick=shift;
+document.getElementById('restartBtn').onclick=init;
+document.getElementById('soundBtn').onclick=()=>{sound=!sound;document.getElementById('soundBtn').textContent='SOUND: '+(sound?'ON':'OFF')};
+document.getElementById('startBtn').onclick=()=>{started=true;document.getElementById('intro').style.display='none'};
+document.getElementById('againBtn').onclick=()=>{document.getElementById('ending').style.display='none';init();started=true};
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+init();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
